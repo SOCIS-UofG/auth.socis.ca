@@ -15,7 +15,7 @@ import { trpc } from "../_trpc/client";
 /**
  * The sign up status.
  */
-export enum SignUpStatus {
+enum SignUpStatus {
   IDLE,
   SUCCESS,
   ERROR,
