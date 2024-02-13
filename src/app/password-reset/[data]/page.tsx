@@ -72,15 +72,15 @@ export default function ResetPasswordPageWithData() {
 
       <MainWrapper>
         {status === ResetPasswordStatus.INVALID_TOKEN ? (
-          <div className="flex w-[30rem] flex-col items-center justify-center gap-3 rounded-lg border border-secondary p-16">
-            <h1 className="text-emerald-500">
+          <div className="flex w-[30rem] flex-col items-center justify-center gap-3 rounded-lg border border-primary p-16">
+            <h1 className="text-primary">
               The password reset link is invalid.
             </h1>
           </div>
         ) : (
-          <div className="flex w-[30rem] flex-col gap-3 rounded-lg border border-secondary p-16">
+          <div className="flex w-[30rem] flex-col gap-3 rounded-lg border border-primary p-16">
             <input
-              className="rounded-lg border border-emerald-500 bg-primary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+              className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
               placeholder="Enter your new password"
               type="password"
               disabled={status === ResetPasswordStatus.SUCCESS}
@@ -90,7 +90,7 @@ export default function ResetPasswordPageWithData() {
 
             <button
               disabled={status === ResetPasswordStatus.SUCCESS}
-              className="btn mt-2 rounded-lg border border-emerald-500 bg-primary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
+              className="btn mt-2 rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
               onClick={async () => {
                 setStatus(ResetPasswordStatus.LOADING);
 
@@ -105,7 +105,7 @@ export default function ResetPasswordPageWithData() {
 
             {status === ResetPasswordStatus.SUCCESS && (
               <div className="w-full">
-                <h1 className="text-emerald-500">
+                <h1 className="text-primary">
                   Password successfully reset for{" "}
                   <span className="underline">{email}</span>.
                 </h1>

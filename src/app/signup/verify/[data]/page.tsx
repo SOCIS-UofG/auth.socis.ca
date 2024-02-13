@@ -193,7 +193,7 @@ function Components(): JSX.Element {
           The token provided is invalid or has expired.
         </ErrorMessage>
         <Link
-          className="btn mt-2 rounded-lg border border-emerald-500 bg-primary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50"
+          className="btn mt-2 rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50"
           href="/auth/signup"
         >
           Sign up
@@ -208,7 +208,7 @@ function Components(): JSX.Element {
   return (
     <MainWrapper className="w-full gap-2">
       <form
-        className="flex w-[30rem] flex-col gap-3 rounded-lg border border-secondary p-16"
+        className="flex w-[30rem] flex-col gap-3 rounded-lg border border-primary p-16"
         onSubmit={async (e) => await onSubmit(e)}
       >
         <h1 className="mb-2 text-4xl font-thin tracking-wider text-white">
@@ -216,13 +216,13 @@ function Components(): JSX.Element {
         </h1>
 
         <input
-          className="rounded-lg border border-emerald-500 bg-primary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
           value={user.email}
           disabled={true}
         />
 
         <input
-          className="rounded-lg border border-emerald-500 bg-primary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
           placeholder="Name"
           type="text"
           value={user.name}
@@ -231,7 +231,7 @@ function Components(): JSX.Element {
         />
 
         <input
-          className="rounded-lg border border-emerald-500 bg-primary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
           placeholder="Password"
           type="password"
           value={user.password}
@@ -240,7 +240,7 @@ function Components(): JSX.Element {
         />
 
         <input
-          className="rounded-lg border border-emerald-500 bg-primary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
           placeholder="Verify Password"
           type="password"
           value={user.verification}
@@ -251,7 +251,7 @@ function Components(): JSX.Element {
         {/* The submission button */}
         <button
           disabled={INVALID_AUTH_STATUS || INVALID_PASSWORD}
-          className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-emerald-500 bg-primary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
+          className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
         >
           {status === AuthStatus.LOADING ? (
             <LoadingSpinner className="h-5 w-5" />

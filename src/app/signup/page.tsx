@@ -85,14 +85,14 @@ function Components(): JSX.Element {
   return (
     <MainWrapper className="w-full gap-2">
       <form
-        className="flex w-[30rem] flex-col gap-3 rounded-lg border border-secondary p-16"
+        className="flex w-[30rem] flex-col gap-3 rounded-lg border border-primary p-16"
         onSubmit={onSubmit}
       >
         <h1 className="mb-2 text-4xl font-thin tracking-wider text-white">
           SIGN UP
         </h1>
         <input
-          className="rounded-lg border border-emerald-500 bg-primary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
           placeholder="Email"
           type="email"
           onChange={(e) => setEmail(e.target.value)}
@@ -100,7 +100,7 @@ function Components(): JSX.Element {
           disabled={status === Status.LOADING || status === Status.SUCCESS}
         />
         <button
-          className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-emerald-500 bg-primary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
+          className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
           type="submit"
           disabled={status === Status.LOADING || status === Status.SUCCESS}
         >

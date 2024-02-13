@@ -37,10 +37,10 @@ export default function ResetPasswordPage(): JSX.Element {
       </BrowserView>
 
       <MainWrapper>
-        <div className="flex w-[30rem] flex-col gap-3 rounded-lg border border-secondary p-16">
+        <div className="flex w-[30rem] flex-col gap-3 rounded-lg border border-primary p-16">
           <input
             disabled={status === ResetPasswordStatus.SUCCESS}
-            className="rounded-lg border border-emerald-500 bg-primary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+            className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
             placeholder="Enter your email address"
             type="email"
             value={email}
@@ -49,7 +49,7 @@ export default function ResetPasswordPage(): JSX.Element {
 
           <button
             disabled={status === ResetPasswordStatus.SUCCESS}
-            className="btn mt-2 rounded-lg border border-emerald-500 bg-primary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
+            className="btn mt-2 rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
             onClick={async () => {
               setStatus(ResetPasswordStatus.LOADING);
 
@@ -64,7 +64,7 @@ export default function ResetPasswordPage(): JSX.Element {
 
           {status === ResetPasswordStatus.SUCCESS && (
             <div className="w-full">
-              <h1 className="text-emerald-500">
+              <h1 className="text-primary">
                 Email sent to <span className="underline">{email}</span>. Please
                 check your inbox for the password reset link.
               </h1>
