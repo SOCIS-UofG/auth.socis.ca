@@ -21,7 +21,7 @@ export async function generateAuthorizationToken(email: string, time: number) {
 
 export async function generateEmailAuthorizationUrl(email: string) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-  const route = `/auth/signup/verify/`;
+  const route = `/signup/verify/`;
 
   const time = getTimeForAuthorizationToken(0);
   const token = await generateAuthorizationToken(email, time);
@@ -37,7 +37,7 @@ export async function generateEmailAuthorizationUrl(email: string) {
 export async function verifyAuthorizationToken(
   time: number,
   token: string,
-  email: string,
+  email: string
 ) {
   // Check if the provided token was create in the past 10 minutes
   for (let i = -1; i < time; i++) {
@@ -53,7 +53,7 @@ export async function verifyAuthorizationToken(
 
 export async function generatePasswordResetToken(
   email: string,
-  timeInMinutes: number,
+  timeInMinutes: number
 ) {
   const SECRET = process.env.ACCOUNTS_SECRET;
 
@@ -62,7 +62,7 @@ export async function generatePasswordResetToken(
 
 export function generatePasswordResetUrl(email: string, token: string) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
-  const path = "/auth/reset-password";
+  const path = "/reset-password";
 
   const data = {
     email,
@@ -77,7 +77,7 @@ export function generatePasswordResetUrl(email: string, token: string) {
 
 export async function verifyPasswordResetToken(
   email: string,
-  token: string,
+  token: string
 ): Promise<boolean> {
   for (let i = -1; i < 10; i++) {
     const timeInMinutes = Math.floor(Date.now() / 1000 / 60) - i;

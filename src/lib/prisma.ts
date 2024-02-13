@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { type User } from "next-auth";
 import config from "./config/user.config";
+import { sha256 } from "./crypto";
 
 export class Prisma extends PrismaClient {
   constructor() {
@@ -139,12 +140,14 @@ export class Prisma extends PrismaClient {
     image: string,
     secret: string
   ): Promise<User> => {
+    const hashedPassword = await sha256(password);
+
     return await Prisma.create("user", {
       data: {
         id,
         secret,
         email,
-        password: password || (await config.default.password()),
+        password: hashedPassword,
         name: name || config.default.name,
         image: image || config.default.image,
         permissions: config.default.permissions,

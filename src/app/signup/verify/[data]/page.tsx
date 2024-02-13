@@ -186,7 +186,7 @@ function Components(): JSX.Element {
   if (status === AuthStatus.INVALID_TOKEN) {
     return (
       <MainWrapper className="w-full gap-2">
-        <h1 className="my-7 text-6xl font-thin uppercase text-white">
+        <h1 className="text-6xl font-thin uppercase text-white">
           INVALID TOKEN
         </h1>
         <ErrorMessage>
@@ -194,7 +194,7 @@ function Components(): JSX.Element {
         </ErrorMessage>
         <Link
           className="btn mt-2 rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50"
-          href="/auth/signup"
+          href="/signup"
         >
           Sign up
         </Link>
