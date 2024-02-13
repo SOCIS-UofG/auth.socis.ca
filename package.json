@@ -1,5 +1,5 @@
 {
-  "name": "admin.socis.ca",
+  "name": "auth.socis.ca",
   "version": "0.1.0",
   "private": true,
   "scripts": {
