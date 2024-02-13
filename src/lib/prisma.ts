@@ -6,7 +6,6 @@ export class Prisma extends PrismaClient {
   constructor() {
     super();
     this.$connect();
-    console.log("Prisma connected");
   }
 
   /**
@@ -27,7 +26,7 @@ export class Prisma extends PrismaClient {
    */
   public static readonly findMany = async <T>(
     table: string,
-    opts: any,
+    opts: any
   ): Promise<T[]> => {
     const tableRef: any = Prisma.getTable(table);
     return await tableRef.findMany(opts);
@@ -41,7 +40,7 @@ export class Prisma extends PrismaClient {
    */
   public static readonly findOne = async <T>(
     table: string,
-    opts: any,
+    opts: any
   ): Promise<T | null> => {
     const tableRef: any = Prisma.getTable(table);
     return await tableRef.findFirst(opts);
@@ -55,7 +54,7 @@ export class Prisma extends PrismaClient {
    */
   public static readonly create = async <T>(
     table: string,
-    opts: any,
+    opts: any
   ): Promise<T> => {
     const tableRef: any = Prisma.getTable(table);
     return await tableRef.create(opts);
@@ -70,7 +69,7 @@ export class Prisma extends PrismaClient {
    */
   public static readonly update = async <T>(
     table: string,
-    data: any,
+    data: any
   ): Promise<T> => {
     const tableRef: any = Prisma.getTable(table);
     return await tableRef.update(data);
@@ -84,7 +83,7 @@ export class Prisma extends PrismaClient {
    */
   public static readonly delete = async <T>(
     table: string,
-    opts: any,
+    opts: any
   ): Promise<T> => {
     const tableRef: any = Prisma.getTable(table);
     return await tableRef.delete(opts);
@@ -92,12 +91,12 @@ export class Prisma extends PrismaClient {
 
   /**
    * Get an user by their email
-   * 
+   *
    * @param email The email to get
    * @returns The user
    */
   public static readonly getUserByEmail = async (
-    email: string,
+    email: string
   ): Promise<User | null> => {
     return await Prisma.findOne("user", {
       where: {
@@ -108,14 +107,14 @@ export class Prisma extends PrismaClient {
 
   /**
    * Validate the user's credentials
-   * 
+   *
    * @param email The user's email
    * @param password The user's password
    * @returns The user
    */
   public static readonly validateUserCredentials = async (
     email: string,
-    password: string,
+    password: string
   ): Promise<User | null> => {
     return await Prisma.findOne("user", {
       where: {
@@ -123,7 +122,7 @@ export class Prisma extends PrismaClient {
         password,
       },
     });
-  }
+  };
 
   /**
    * Create a new user in the database
@@ -138,14 +137,14 @@ export class Prisma extends PrismaClient {
     email: string,
     password: string,
     image: string,
-    secret: string,
+    secret: string
   ): Promise<User> => {
     return await Prisma.create("user", {
       data: {
         id,
         secret,
         email,
-        password: password || await config.default.password(),
+        password: password || (await config.default.password()),
         name: name || config.default.name,
         image: image || config.default.image,
         permissions: config.default.permissions,
@@ -161,7 +160,7 @@ export class Prisma extends PrismaClient {
    */
   public static readonly updateUserPassword = async (
     userSecret: string,
-    password: string,
+    password: string
   ): Promise<User> => {
     return await Prisma.update("user", {
       where: {
