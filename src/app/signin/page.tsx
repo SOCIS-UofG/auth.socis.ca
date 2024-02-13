@@ -60,7 +60,7 @@ function Components(): JSX.Element {
       email,
       password,
       redirect: true,
-      callbackUrl: "/",
+      callbackUrl: "https://account.socis.ca/",
     });
 
     if (res?.error) {
