@@ -5,7 +5,7 @@ import { generateUserSecret } from "./auth";
 import { Prisma } from "./prisma";
 
 const { hostname } = new URL(
-  process.env.NEXTAUTH_URL || "http://localhost:3000"
+  process.env.NEXTAUTH_URL ?? "http://localhost:3000"
 );
 const ROOT_DOMAIN = hostname
   .split(".")
@@ -74,7 +74,7 @@ export const handler = NextAuth({
       },
 
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
+        if (!credentials?.email ?? !credentials?.password) {
           return null;
         }
 

@@ -9,7 +9,7 @@ import {
   LoadingSpinnerCenter,
   Navbar,
 } from "socis-components";
-import { trpc } from "@/app/_trpc/client";
+import { trpc } from "@/lib/trpc/client";
 
 enum ResetPasswordStatus {
   IDLE,
@@ -22,11 +22,11 @@ export default function ResetPasswordPage(): JSX.Element {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState(ResetPasswordStatus.IDLE);
 
+  const { mutateAsync: sendEmail } = trpc.sendPasswordResetEmail.useMutation();
+
   if (status === ResetPasswordStatus.LOADING) {
     return <LoadingSpinnerCenter />;
   }
-
-  const { mutateAsync: sendEmail } = trpc.sendPasswordResetEmail.useMutation();
 
   return (
     <>

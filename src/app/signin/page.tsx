@@ -60,7 +60,7 @@ function Components(): JSX.Element {
       email,
       password,
       redirect: true,
-      callbackUrl: "account.socis.ca",
+      callbackUrl: "/",
     });
 
     if (res?.error) {
@@ -117,10 +117,7 @@ function Components(): JSX.Element {
 
       <p className="text-center text-sm text-white">
         Don&rsquo;t have an account?{" "}
-        <Link
-          href="/signup"
-          className="btn text-emerald-500 hover:underline"
-        >
+        <Link href="/signup" className="btn text-emerald-500 hover:underline">
           Sign up
         </Link>
       </p>

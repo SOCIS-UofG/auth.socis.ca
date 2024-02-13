@@ -2,7 +2,7 @@
 
 import { base64decode } from "@/lib/crypto";
 import { usePathname } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import {
   MainWrapper,
   ErrorMessage,
@@ -10,7 +10,7 @@ import {
   LoadingSpinnerCenter,
   LoadingSpinner,
 } from "socis-components";
-import { trpc } from "@/app/_trpc/client";
+import { trpc } from "@/lib/trpc/client";
 import Link from "next/link";
 
 /**
@@ -42,7 +42,7 @@ enum AuthStatus {
  *
  * @returns JSX.Element
  */
-export default function SignUpPage(): JSX.Element {
+export default function VerifySignUpPage(): JSX.Element {
   return <Components />;
 }
 

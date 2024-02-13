@@ -7,11 +7,11 @@ import {
   LoadingSpinnerCenter,
   Navbar,
 } from "socis-components";
-import { base64decode, sha256 } from "@/lib/crypto";
+import { base64decode } from "@/lib/crypto";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BrowserView } from "react-device-detect";
-import { trpc } from "@/app/_trpc/client";
+import { trpc } from "@/lib/trpc/client";
 
 enum ResetPasswordStatus {
   IDLE,

@@ -48,7 +48,7 @@ export const userRouter = {
     )
     .mutation(async ({ input }) => {
       const { name, email, image, password } = input.user;
-      if (!name || !email || !password) {
+      if (!name ?? !email ?? !password) {
         return { success: false, user: null };
       }
 
@@ -69,7 +69,7 @@ export const userRouter = {
         email,
         password,
         secret,
-        image || config.default.image
+        image ?? config.default.image
       ).catch(() => null);
 
       return newUser
