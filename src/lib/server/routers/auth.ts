@@ -1,6 +1,5 @@
 import { Prisma } from "@/lib/prisma";
 import { publicProcedure } from "../trpc";
-import { zstring } from "../utils/zod";
 import { z } from "zod";
 import { verifyAuthorizationToken } from "@/lib/auth";
 
@@ -14,7 +13,7 @@ export const authRouter = {
    * @returns Whether the token is valid
    */
   verifyAuthorizationToken: publicProcedure
-    .input(z.object({ email: zstring(), token: zstring() }))
+    .input(z.object({ email: z.string(), token: z.string() }))
     .mutation(async ({ input }) => {
       const { email, token } = input;
       if (!email || !token) {

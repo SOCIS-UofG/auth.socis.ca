@@ -1,5 +1,4 @@
 import { publicProcedure } from "../trpc";
-import { zstring } from "../utils/zod";
 import { z } from "zod";
 import { verifyPasswordResetToken, generateUserSecret } from "@/lib/auth";
 import { Prisma } from "@/lib/prisma";
@@ -7,7 +6,7 @@ import { Prisma } from "@/lib/prisma";
 export const passwordRouter = {
   updateUserPassword: publicProcedure
     .input(
-      z.object({ email: zstring(), token: zstring(), password: zstring() })
+      z.object({ email: z.string(), token: z.string(), password: z.string() })
     )
     .mutation(async ({ input }) => {
       const { email, token, password } = input;
@@ -29,7 +28,7 @@ export const passwordRouter = {
     }),
 
   verifyPasswordResetToken: publicProcedure
-    .input(z.object({ email: zstring(), token: zstring() }))
+    .input(z.object({ email: z.string(), token: z.string() }))
     .mutation(async ({ input }) => {
       const { email, token } = input;
       if (!token || !email) {

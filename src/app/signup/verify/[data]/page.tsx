@@ -159,7 +159,7 @@ function Components(): JSX.Element {
      * If the user was created successfully, set the status to success.
      * Otherwise, set the status to error.
      */
-    const res = await createUser({ user });
+    const res = await createUser({ token: user.token, user });
 
     res.success ? setStatus(AuthStatus.SUCCESS) : setStatus(AuthStatus.ERROR);
   }

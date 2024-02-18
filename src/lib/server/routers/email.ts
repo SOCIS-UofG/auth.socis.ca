@@ -4,7 +4,6 @@ import {
   generatePasswordResetUrl,
 } from "@/lib/auth";
 import { publicProcedure } from "../trpc";
-import { zstring } from "../utils/zod";
 import { z } from "zod";
 
 const API_KEY = process.env.SMTP_PROVIDER_API_KEY;
@@ -23,7 +22,7 @@ export const emailRouter = {
    * @returns Whether the email was sent successfully
    */
   sendAccountCreationEmail: publicProcedure
-    .input(z.object({ email: zstring() }))
+    .input(z.object({ email: z.string() }))
     .mutation(async ({ input }) => {
       const { email } = input;
       const baseUrl = process.env.SMTP_PROVIDER_BASE_URL;
@@ -52,7 +51,7 @@ export const emailRouter = {
    * @returns Whether the email was sent successfully
    */
   sendPasswordResetEmail: publicProcedure
-    .input(z.object({ email: zstring() }))
+    .input(z.object({ email: z.string() }))
     .mutation(async ({ input }) => {
       const { email } = input;
 

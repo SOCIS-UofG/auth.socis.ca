@@ -1,8 +1,7 @@
 import { Prisma } from "@/lib/prisma";
 import { publicProcedure } from "../trpc";
-import { zstring } from "../utils/zod";
 import { z } from "zod";
-import { generateUserSecret } from "@/lib/auth";
+import { generateUserSecret, verifyAuthorizationToken } from "@/lib/auth";
 import { genId } from "@/lib/crypto";
 import config from "@/lib/config/user.config";
 
@@ -15,7 +14,7 @@ export const userRouter = {
    * @returns Whether the user exists
    */
   userExists: publicProcedure
-    .input(z.object({ email: zstring() }))
+    .input(z.object({ email: z.string() }))
     .mutation(async ({ input }) => {
       const { email } = input;
       if (!email) {
@@ -38,11 +37,12 @@ export const userRouter = {
   createUser: publicProcedure
     .input(
       z.object({
+        token: z.string(),
         user: z.object({
-          name: zstring(),
-          email: zstring(),
-          password: zstring(),
-          image: zstring().optional(),
+          name: z.string(),
+          email: z.string(),
+          password: z.string(),
+          image: z.string().optional(),
         }),
       })
     )
@@ -59,6 +59,14 @@ export const userRouter = {
       const user = await Prisma.getUserByEmail(email).catch(() => null);
       if (user) {
         return { success: false, user };
+      }
+
+      /**
+       * Verify the token
+       */
+      const result = await verifyAuthorizationToken(10, input.token, email);
+      if (!result) {
+        return { success: false, user: null };
       }
 
       const id: string = await genId();
