@@ -38,6 +38,14 @@ export default function ResetPasswordPage(): JSX.Element {
 
       <MainWrapper>
         <div className="flex w-[30rem] flex-col gap-3 rounded-lg border border-primary p-16">
+          <div className="flex flex-col items-start justify-start gap-1">
+            <h1 className="text-white text-3xl font-thin">
+              Reset your password
+            </h1>
+            <p className="text-white text-sm font-thin">
+              Enter your email address to receive a password reset link.
+            </p>
+          </div>
           <input
             disabled={status === ResetPasswordStatus.SUCCESS}
             className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"

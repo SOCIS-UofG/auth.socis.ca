@@ -22,7 +22,7 @@
     "react": "^18",
     "react-device-detect": "^2.2.3",
     "react-dom": "^18",
-    "socis-components": "^0.0.103",
+    "socis-components": "^0.0.107",
     "tailwind-merge": "^2.1.0",
     "zod": "^3.22.4"
   },
