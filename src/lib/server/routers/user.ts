@@ -2,8 +2,8 @@ import { Prisma } from "@/lib/prisma";
 import { publicProcedure } from "../trpc";
 import { z } from "zod";
 import { generateUserSecret, verifyAuthorizationToken } from "@/lib/auth";
-import { genId } from "@/lib/crypto";
 import config from "@/lib/config/user.config";
+import { v4 as uuidv4 } from "uuid";
 
 export const userRouter = {
   /**
@@ -69,7 +69,7 @@ export const userRouter = {
         return { success: false, user: null };
       }
 
-      const id: string = await genId();
+      const id: string = uuidv4();
       const secret = await generateUserSecret(email);
       const newUser = await Prisma.createUser(
         id,

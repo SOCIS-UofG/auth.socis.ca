@@ -1,6 +1,5 @@
 import { Permission } from "@/types/permission";
 import { Role } from "@/types/role";
-import { genId } from "../crypto";
 
 const config = {
   default: {
@@ -8,7 +7,6 @@ const config = {
     roles: [Role.MEMBER],
     name: "User",
     image: "/images/default-pfp.png",
-    password: async () => await genId(),
   },
 };
 

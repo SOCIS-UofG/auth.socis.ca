@@ -32,11 +32,3 @@ export function base64decode(text: string): string {
 
   return String.fromCharCode.apply(null, arr);
 }
-
-/**
- * Generate a random id using nanoseconds
- * @returns The random id
- */
-export async function genId(): Promise<string> {
-  return sha256(Math.random().toString() + ":" + Date.now());
-}
