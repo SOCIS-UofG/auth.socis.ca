@@ -20,11 +20,11 @@ export default function Home() {
         <LinkButton href="/signup" className="w-full">
           Sign Up
         </LinkButton>
-        <LinkButton href="/password-reset" className="w-full">
+        <LinkButton href="/reset-password" className="w-full">
           Reset Password
         </LinkButton>
         <LinkButton href="https://account.socis.ca" className="w-full">
-          Account
+          Go to my account
         </LinkButton>
       </div>
     </MainWrapper>
