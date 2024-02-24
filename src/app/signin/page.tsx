@@ -12,7 +12,7 @@ import {
   Navbar,
 } from "socis-components";
 
-enum SignInStatus {
+enum Status {
   IDLE,
   SUCCESS,
   ERROR,
@@ -39,7 +39,7 @@ export default function LoginPage(): JSX.Element {
 function Components(): JSX.Element {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [status, setStatus] = useState(SignInStatus.IDLE);
+  const [status, setStatus] = useState(Status.IDLE);
 
   // Get the error url param if it exists
   useEffect(() => {
@@ -47,14 +47,14 @@ function Components(): JSX.Element {
     const error = urlParams.get("error");
 
     if (error) {
-      setStatus(SignInStatus.INVALID_CREDENTIALS);
+      setStatus(Status.INVALID_CREDENTIALS);
     }
   }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    setStatus(SignInStatus.LOADING);
+    setStatus(Status.LOADING);
 
     const res = await signIn("credentials", {
       email,
@@ -64,10 +64,10 @@ function Components(): JSX.Element {
     });
 
     if (res?.error) {
-      return setStatus(SignInStatus.ERROR);
+      return setStatus(Status.ERROR);
     }
 
-    res?.ok ? setStatus(SignInStatus.SUCCESS) : setStatus(SignInStatus.ERROR);
+    res?.ok ? setStatus(Status.SUCCESS) : setStatus(Status.ERROR);
   }
 
   return (
@@ -100,16 +100,16 @@ function Components(): JSX.Element {
       <button
         className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
         type="submit"
-        disabled={status === SignInStatus.LOADING}
+        disabled={status === Status.LOADING}
       >
-        {status === SignInStatus.LOADING ? (
+        {status === Status.LOADING ? (
           <LoadingSpinner className="h-5 w-5" />
         ) : (
           <p>Sign in</p>
         )}
       </button>
 
-      {status === SignInStatus.INVALID_CREDENTIALS && (
+      {status === Status.INVALID_CREDENTIALS && (
         <ErrorMessage>
           <p>Invalid credentials.</p>
         </ErrorMessage>

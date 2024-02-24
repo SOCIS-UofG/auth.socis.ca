@@ -7,7 +7,7 @@ import {
   MainWrapper,
   ErrorMessage,
   Navbar,
-  LoadingSpinnerCenter,
+  LoadingSpinner,
 } from "socis-components";
 import { trpc } from "@/lib/trpc/client";
 
@@ -53,7 +53,7 @@ export default function ResetPasswordPage(): JSX.Element {
 
           <button
             disabled={status === Status.SUCCESS || status === Status.LOADING}
-            className="btn mt-2 rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
+            className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
             onClick={async () => {
               setStatus(Status.LOADING);
 
@@ -62,7 +62,7 @@ export default function ResetPasswordPage(): JSX.Element {
             }}
           >
             {status === Status.LOADING ? (
-              <LoadingSpinnerCenter className="w-5 h-5" />
+              <LoadingSpinner className="w-5 h-5" />
             ) : (
               "Send Email"
             )}
