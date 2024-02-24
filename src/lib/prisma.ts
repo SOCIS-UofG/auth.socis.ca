@@ -96,12 +96,23 @@ export class Prisma extends PrismaClient {
    * @param email The email to get
    * @returns The user
    */
-  public static readonly getUserByEmail = async (
+  public static readonly getUserByEmailNoPassword = async (
     email: string
   ): Promise<User | null> => {
     return await Prisma.findOne("user", {
       where: {
         email,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        secret: true,
+        permissions: true,
+        roles: true,
+
+        password: false, // Do not include the password
       },
     });
   };
