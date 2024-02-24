@@ -9,7 +9,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "SOCIS | Sign up",
+  title: "SOCIS | Authentication",
   description:
     "The Society of Computing and Information Science (SOCIS) is a student organization at the University of Guelph.",
 };
