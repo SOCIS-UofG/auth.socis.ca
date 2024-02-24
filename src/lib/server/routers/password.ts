@@ -11,20 +11,20 @@ export const passwordRouter = {
     .mutation(async ({ input }) => {
       const { email, token, password } = input;
       if (!token || !email || !password) {
-        return { success: false };
+        return { success: false, user: null };
       }
 
       const isValidToken = await verifyPasswordResetToken(email, token);
       if (!isValidToken) {
-        return { success: false };
+        return { success: false, user: null };
       }
 
       const userSecret = await generateUserSecret(email);
-      await Prisma.updateUserPassword(userSecret, password).catch(() => {
-        return { success: false };
-      });
-
-      return { success: true };
+      const user = await Prisma.updateUserPassword(userSecret, password);
+      if (!user) {
+        return { success: false, user: null };
+      }
+      return { success: true, user };
     }),
 
   verifyPasswordResetToken: publicProcedure

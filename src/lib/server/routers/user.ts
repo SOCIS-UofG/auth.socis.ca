@@ -21,10 +21,7 @@ export const userRouter = {
         return { exists: false };
       }
 
-      const user = await Prisma.getUserByEmail(email).catch(() => {
-        return { exists: false };
-      });
-
+      const user = await Prisma.getUserByEmailNoPassword(email);
       return user ? { exists: true } : { exists: false };
     }),
 
@@ -56,7 +53,7 @@ export const userRouter = {
         return { success: false, user: null };
       }
 
-      const user = await Prisma.getUserByEmail(email).catch(() => null);
+      const user = await Prisma.getUserByEmailNoPassword(email);
       if (user) {
         return { success: false, user };
       }
@@ -78,7 +75,7 @@ export const userRouter = {
         password,
         secret,
         image ?? config.default.image
-      ).catch(() => null);
+      );
 
       return newUser
         ? { success: true, user: newUser }
