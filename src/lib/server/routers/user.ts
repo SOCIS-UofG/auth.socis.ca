@@ -4,6 +4,7 @@ import { z } from "zod";
 import { generateUserSecret, verifyAuthorizationToken } from "@/lib/auth";
 import config from "@/lib/config/user.config";
 import { v4 as uuidv4 } from "uuid";
+import { type User } from "next-auth";
 
 export const userRouter = {
   /**
@@ -68,14 +69,14 @@ export const userRouter = {
 
       const id: string = uuidv4();
       const secret = await generateUserSecret(email);
-      const newUser = await Prisma.createUser(
+      const newUser = await Prisma.createUser({
         id,
         name,
         email,
-        password,
         secret,
-        image ?? config.default.image
-      );
+        password,
+        image: image ?? config.default.image,
+      } as User);
 
       return newUser
         ? { success: true, user: newUser }
