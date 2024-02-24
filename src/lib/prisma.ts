@@ -169,29 +169,25 @@ export class Prisma extends PrismaClient {
 
   /**
    * Create a new user in the database
+   *
    * @param name The user's name
    * @param email The user's email
    * @param image The user's image
    * @param secret The user's secret
    */
   public static readonly createUser = async (
-    id: string,
-    name: string,
-    email: string,
-    password: string,
-    image: string,
-    secret: string
+    user: User
   ): Promise<User | null> => {
-    const hashedPassword = await sha256(password);
+    const hashedPassword = await sha256(user.password!);
 
     return await Prisma.create("user", {
       data: {
-        id,
-        secret,
-        email,
+        id: user.id,
+        secret: user.secret,
+        email: user.email,
         password: hashedPassword,
-        name: name || config.default.name,
-        image: image || config.default.image,
+        name: user.name || config.default.name,
+        image: user.image || config.default.image,
         permissions: config.default.permissions,
         roles: config.default.roles,
       },

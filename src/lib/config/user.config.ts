@@ -6,7 +6,7 @@ const config = {
     permissions: [Permission.DEFAULT],
     roles: [Role.MEMBER],
     name: "User",
-    image: "/images/default-pfp.png",
+    image: "/images/default-profile-image.png",
   },
 };
 
