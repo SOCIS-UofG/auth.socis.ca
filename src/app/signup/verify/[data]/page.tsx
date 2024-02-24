@@ -27,7 +27,7 @@ interface RegistrationUser {
 /**
  * The authentication status for the sign up page.
  */
-enum AuthStatus {
+enum Status {
   IDLE,
   LOADING,
   SUCCESS,
@@ -54,7 +54,7 @@ export default function VerifySignUpPage(): JSX.Element {
 function Components(): JSX.Element {
   const path = usePathname();
 
-  const [status, setStatus] = useState(AuthStatus.IDLE);
+  const [status, setStatus] = useState(Status.IDLE);
   const [user, setUser] = useState<RegistrationUser>({
     name: "",
     email: "",
@@ -71,14 +71,14 @@ function Components(): JSX.Element {
     /**
      * If the status is not idle, then return.
      */
-    if (status !== AuthStatus.IDLE) {
+    if (status !== Status.IDLE) {
       return;
     }
 
     /**
      * Set the status to loading.
      */
-    setStatus(AuthStatus.LOADING_TOKEN);
+    setStatus(Status.LOADING_TOKEN);
 
     /**
      * Get the encoded data from the path.
@@ -89,7 +89,7 @@ function Components(): JSX.Element {
      */
     const data = path.split("/").pop();
     if (!data) {
-      return setStatus(AuthStatus.INVALID_TOKEN); // setStatus: void
+      return setStatus(Status.INVALID_TOKEN); // setStatus: void
     }
 
     /**
@@ -97,7 +97,7 @@ function Components(): JSX.Element {
      */
     const decodedData = base64decode(data);
     if (!decodedData) {
-      return setStatus(AuthStatus.INVALID_TOKEN); // setStatus: void
+      return setStatus(Status.INVALID_TOKEN); // setStatus: void
     }
 
     /**
@@ -119,10 +119,10 @@ function Components(): JSX.Element {
           token: parsedDecodedData.token,
         });
 
-        return setStatus(AuthStatus.VALID_TOKEN);
+        return setStatus(Status.VALID_TOKEN);
       }
 
-      return setStatus(AuthStatus.INVALID_TOKEN);
+      return setStatus(Status.INVALID_TOKEN);
     });
   }, [isValidToken, path, status, user]);
 
@@ -141,7 +141,7 @@ function Components(): JSX.Element {
     /**
      * Set the status to loading.
      */
-    setStatus(AuthStatus.LOADING);
+    setStatus(Status.LOADING);
 
     /**
      * Verify that the passwords match.
@@ -150,7 +150,7 @@ function Components(): JSX.Element {
      * password they don't know.
      */
     if (user.password !== user.verification) {
-      return setStatus(AuthStatus.ERROR);
+      return setStatus(Status.ERROR);
     }
 
     /**
@@ -161,13 +161,13 @@ function Components(): JSX.Element {
      */
     const res = await createUser({ token: user.token, user });
 
-    res.success ? setStatus(AuthStatus.SUCCESS) : setStatus(AuthStatus.ERROR);
+    res.success ? setStatus(Status.SUCCESS) : setStatus(Status.ERROR);
   }
 
   /**
    * If the token is valid, return a loading component.
    */
-  if (status === AuthStatus.LOADING_TOKEN) {
+  if (status === Status.LOADING_TOKEN) {
     return <LoadingSpinnerCenter />;
   }
 
@@ -176,14 +176,14 @@ function Components(): JSX.Element {
    * button and the inputs (invalid password or invalid auth status).
    */
   const INVALID_AUTH_STATUS =
-    status === AuthStatus.LOADING || status === AuthStatus.SUCCESS;
+    status === Status.LOADING || status === Status.SUCCESS;
 
   const INVALID_PASSWORD = user.password !== user.verification;
 
   /**
    * If the token is invalid, return an invalid token component.
    */
-  if (status === AuthStatus.INVALID_TOKEN) {
+  if (status === Status.INVALID_TOKEN) {
     return (
       <MainWrapper className="w-full gap-2">
         <h1 className="text-6xl font-thin uppercase text-white">
@@ -253,7 +253,7 @@ function Components(): JSX.Element {
           disabled={INVALID_AUTH_STATUS || INVALID_PASSWORD}
           className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
         >
-          {status === AuthStatus.LOADING ? (
+          {status === Status.LOADING ? (
             <LoadingSpinner className="h-5 w-5" />
           ) : (
             <p>Sign up</p>
@@ -266,7 +266,7 @@ function Components(): JSX.Element {
         )}
 
         {/* The sign up was a success - they can now sign in */}
-        {status === AuthStatus.SUCCESS && (
+        {status === Status.SUCCESS && (
           <SuccessMessage>
             Your account has been created.{" "}
             <a href="/signin" className="underline hover:text-green-600">
@@ -277,8 +277,7 @@ function Components(): JSX.Element {
 
         {/* An error has occurred - most likely an internal error */}
         <ErrorMessage>
-          {status === AuthStatus.ERROR &&
-            "Something went wrong. Please try again."}
+          {status === Status.ERROR && "Something went wrong. Please try again."}
         </ErrorMessage>
       </form>
     </MainWrapper>
