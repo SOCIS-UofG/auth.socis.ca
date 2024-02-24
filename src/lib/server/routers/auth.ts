@@ -20,10 +20,7 @@ export const authRouter = {
         return { success: false };
       }
 
-      const user = await Prisma.getUserByEmail(email).catch(() => {
-        return { success: false };
-      });
-
+      const user = await Prisma.getUserByEmailNoPassword(email);
       if (user) {
         return { success: false };
       }

@@ -11,6 +11,7 @@ export class Prisma extends PrismaClient {
 
   /**
    * Get a table
+   *
    * @param table The table to get
    * @returns The table
    */
@@ -21,6 +22,7 @@ export class Prisma extends PrismaClient {
 
   /**
    * Finds many rows in a table
+   *
    * @param table The table to find in
    * @param opts The find options
    * @returns The rows found
@@ -29,12 +31,18 @@ export class Prisma extends PrismaClient {
     table: string,
     opts: any
   ): Promise<T[]> => {
-    const tableRef: any = Prisma.getTable(table);
-    return await tableRef.findMany(opts);
+    try {
+      const tableRef: any = Prisma.getTable(table);
+
+      return (await tableRef.findMany(opts)) as T[];
+    } catch {
+      return [];
+    }
   };
 
   /**
    * Finds a row in a table
+   *
    * @param table The table to find in
    * @param opts The find options
    * @returns The row found, or null if it doesn't exist
@@ -43,12 +51,18 @@ export class Prisma extends PrismaClient {
     table: string,
     opts: any
   ): Promise<T | null> => {
-    const tableRef: any = Prisma.getTable(table);
-    return await tableRef.findFirst(opts);
+    try {
+      const tableRef: any = Prisma.getTable(table);
+
+      return (await tableRef.findFirst(opts)) as T;
+    } catch {
+      return null;
+    }
   };
 
   /**
    * Creates a row in a table
+   *
    * @param table The table to create in
    * @param opts The creation options
    * @returns The created row
@@ -56,13 +70,19 @@ export class Prisma extends PrismaClient {
   public static readonly create = async <T>(
     table: string,
     opts: any
-  ): Promise<T> => {
-    const tableRef: any = Prisma.getTable(table);
-    return await tableRef.create(opts);
+  ): Promise<T | null> => {
+    try {
+      const tableRef: any = Prisma.getTable(table);
+
+      return (await tableRef.create(opts)) as T;
+    } catch {
+      return null;
+    }
   };
 
   /**
    * Updates a row in a table
+   *
    * @param table The table to update
    * @param where The where clause to update
    * @param data The data to update
@@ -71,13 +91,19 @@ export class Prisma extends PrismaClient {
   public static readonly update = async <T>(
     table: string,
     data: any
-  ): Promise<T> => {
-    const tableRef: any = Prisma.getTable(table);
-    return await tableRef.update(data);
+  ): Promise<T | null> => {
+    try {
+      const tableRef: any = Prisma.getTable(table);
+
+      return (await tableRef.update(data)) as T;
+    } catch {
+      return null;
+    }
   };
 
   /**
    * Deletes a row from a table
+   *
    * @param table The table to delete from
    * @param opts The delete options
    * @returns The deleted row
@@ -85,9 +111,14 @@ export class Prisma extends PrismaClient {
   public static readonly delete = async <T>(
     table: string,
     opts: any
-  ): Promise<T> => {
-    const tableRef: any = Prisma.getTable(table);
-    return await tableRef.delete(opts);
+  ): Promise<T | null> => {
+    try {
+      const tableRef: any = Prisma.getTable(table);
+
+      return (await tableRef.delete(opts)) as T;
+    } catch {
+      return null;
+    }
   };
 
   /**
@@ -96,12 +127,23 @@ export class Prisma extends PrismaClient {
    * @param email The email to get
    * @returns The user
    */
-  public static readonly getUserByEmail = async (
+  public static readonly getUserByEmailNoPassword = async (
     email: string
   ): Promise<User | null> => {
     return await Prisma.findOne("user", {
       where: {
         email,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        secret: true,
+        permissions: true,
+        roles: true,
+
+        password: false, // Do not include the password
       },
     });
   };
@@ -139,7 +181,7 @@ export class Prisma extends PrismaClient {
     password: string,
     image: string,
     secret: string
-  ): Promise<User> => {
+  ): Promise<User | null> => {
     const hashedPassword = await sha256(password);
 
     return await Prisma.create("user", {
@@ -164,7 +206,7 @@ export class Prisma extends PrismaClient {
   public static readonly updateUserPassword = async (
     userSecret: string,
     password: string
-  ): Promise<User> => {
+  ): Promise<User | null> => {
     return await Prisma.update("user", {
       where: {
         secret: userSecret,

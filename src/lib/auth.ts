@@ -1,13 +1,13 @@
 import { base64encode, sha256 } from "./crypto";
 
 export async function generateUserSecret(email: string) {
-  const bearerSecret: string | undefined = process.env.BEARER_SECRET;
+  const authSecret: string | undefined = process.env.NEXTAUTH_SECRET;
 
-  if (!bearerSecret) {
-    throw new Error("BEARER_SECRET is not defined");
+  if (!authSecret) {
+    throw new Error("Auth Secret is not defined");
   }
 
-  return await sha256(email + bearerSecret);
+  return await sha256(email + authSecret);
 }
 
 export function getTimeForAuthorizationToken(offset: number) {
@@ -16,7 +16,7 @@ export function getTimeForAuthorizationToken(offset: number) {
 }
 
 export async function generateAuthorizationToken(email: string, time: number) {
-  return await sha256(email + process.env.ACCOUNTS_SECRET + time.toString());
+  return await sha256(email + process.env.NEXTAUTH_SECRET + time.toString());
 }
 
 export async function generateEmailAuthorizationUrl(email: string) {
@@ -55,7 +55,7 @@ export async function generatePasswordResetToken(
   email: string,
   timeInMinutes: number
 ) {
-  const SECRET = process.env.ACCOUNTS_SECRET;
+  const SECRET = process.env.NEXTAUTH_SECRET;
 
   return await sha256(`${SECRET}${email}${timeInMinutes}`);
 }

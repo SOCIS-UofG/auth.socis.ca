@@ -1,7 +1,6 @@
 import NextAuth from "next-auth";
 import { sha256 } from "./crypto";
 import Credentials from "next-auth/providers/credentials";
-import { generateUserSecret } from "./auth";
 import { Prisma } from "./prisma";
 
 const { hostname } = new URL(
@@ -38,29 +37,14 @@ export const handler = NextAuth({
 
   callbacks: {
     async session({ session }) {
-      const bearer_secret = process.env.BEARER_SECRET;
-      if (!bearer_secret) {
-        throw new Error("BEARER_SECRET is not defined");
-      }
-
-      if (!session.user?.email) {
-        throw new Error("Failed to fetch user");
-      }
-
-      const user = await Prisma.getUserByEmail(session.user.email);
-
+      const user = await Prisma.getUserByEmailNoPassword(session.user.email);
       if (!user) {
         throw new Error("Failed to fetch user");
       }
 
-      const userSecret = await generateUserSecret(session.user.email);
-
       return {
         ...session,
-        user: {
-          ...user,
-          secret: userSecret,
-        },
+        user
       };
     },
   },
