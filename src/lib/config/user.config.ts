@@ -1,5 +1,5 @@
-import { Permission } from "@/types/permission";
-import { Role } from "@/types/role";
+import { Permission } from "@/types/global/permission";
+import { Role } from "@/types/global/role";
 
 const config = {
   default: {

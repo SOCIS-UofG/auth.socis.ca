@@ -47,16 +47,16 @@ export const userRouter = {
     .mutation(async ({ input }) => {
       const { name, email, image, password } = input.user;
       if (!name ?? !email ?? !password) {
-        return { success: false, user: null };
+        throw new Error("Invalid input");
       }
 
       if (!email.endsWith("@uoguelph.ca")) {
-        return { success: false, user: null };
+        throw new Error("Invalid email");
       }
 
       const user = await Prisma.getUserByEmailNoPassword(email);
       if (user) {
-        return { success: false, user };
+        throw new Error("User already exists");
       }
 
       /**
@@ -64,7 +64,7 @@ export const userRouter = {
        */
       const result = await verifyAuthorizationToken(10, input.token, email);
       if (!result) {
-        return { success: false, user: null };
+        throw new Error("Invalid token");
       }
 
       const id: string = uuidv4();
@@ -78,8 +78,10 @@ export const userRouter = {
         image: image ?? config.default.image,
       } as User);
 
-      return newUser
-        ? { success: true, user: newUser }
-        : { success: false, user: null };
+      if (!newUser) {
+        throw new Error("Failed to create user");
+      }
+
+      return { user: newUser };
     }),
 };

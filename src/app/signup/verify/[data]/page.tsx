@@ -3,20 +3,19 @@
 import { base64decode } from "@/lib/crypto";
 import { usePathname } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
-import {
-  MainWrapper,
-  ErrorMessage,
-  SuccessMessage,
-  LoadingSpinnerCenter,
-  LoadingSpinner,
-} from "socis-components";
 import { trpc } from "@/lib/trpc/client";
 import Link from "next/link";
+import { type TokenStatus } from "@/types/global/status";
+import Navbar from "@/components/ui/global/Navbar";
+import MainWrapper from "@/components/ui/global/MainWrapper";
+import { Button, Input, NextUIProvider, Spinner } from "@nextui-org/react";
+import CustomCursor from "@/components/ui/global/CustomCursor";
+import { BrowserView } from "react-device-detect";
 
 /**
  * The user interface for the sign up page.
  */
-interface RegistrationUser {
+interface RegUser {
   name: string;
   email: string;
   password: string;
@@ -25,25 +24,22 @@ interface RegistrationUser {
 }
 
 /**
- * The authentication status for the sign up page.
- */
-enum Status {
-  IDLE,
-  LOADING,
-  SUCCESS,
-  ERROR,
-  LOADING_TOKEN,
-  INVALID_TOKEN,
-  VALID_TOKEN,
-}
-
-/**
  * Sign up page.
  *
  * @returns JSX.Element
  */
 export default function VerifySignUpPage(): JSX.Element {
-  return <Components />;
+  return (
+    <NextUIProvider>
+      <Navbar />
+
+      <BrowserView>
+        <CustomCursor />
+      </BrowserView>
+
+      <Components />
+    </NextUIProvider>
+  );
 }
 
 /**
@@ -54,8 +50,8 @@ export default function VerifySignUpPage(): JSX.Element {
 function Components(): JSX.Element {
   const path = usePathname();
 
-  const [status, setStatus] = useState(Status.IDLE);
-  const [user, setUser] = useState<RegistrationUser>({
+  const [status, setStatus] = useState<TokenStatus | "loading_token">("idle");
+  const [user, setUser] = useState<RegUser>({
     name: "",
     email: "",
     password: "",
@@ -71,14 +67,14 @@ function Components(): JSX.Element {
     /**
      * If the status is not idle, then return.
      */
-    if (status !== Status.IDLE) {
+    if (status !== "idle") {
       return;
     }
 
     /**
      * Set the status to loading.
      */
-    setStatus(Status.LOADING_TOKEN);
+    setStatus("loading_token");
 
     /**
      * Get the encoded data from the path.
@@ -89,7 +85,7 @@ function Components(): JSX.Element {
      */
     const data = path.split("/").pop();
     if (!data) {
-      return setStatus(Status.INVALID_TOKEN); // setStatus: void
+      return setStatus("invalid_token"); // setStatus: void
     }
 
     /**
@@ -97,7 +93,7 @@ function Components(): JSX.Element {
      */
     const decodedData = base64decode(data);
     if (!decodedData) {
-      return setStatus(Status.INVALID_TOKEN); // setStatus: void
+      return setStatus("invalid_token"); // setStatus: void
     }
 
     /**
@@ -111,19 +107,21 @@ function Components(): JSX.Element {
     isValidToken({
       email: parsedDecodedData.email,
       token: parsedDecodedData.token,
-    }).then((res) => {
-      if (res.success) {
-        setUser({
-          ...user,
-          email: parsedDecodedData.email,
-          token: parsedDecodedData.token,
-        });
+    })
+      .then((res) => {
+        if (res.valid) {
+          setUser({
+            ...user,
+            email: parsedDecodedData.email,
+            token: parsedDecodedData.token,
+          });
 
-        return setStatus(Status.VALID_TOKEN);
-      }
+          return setStatus("valid_token");
+        }
 
-      return setStatus(Status.INVALID_TOKEN);
-    });
+        setStatus("invalid_token");
+      })
+      .catch(() => setStatus("error"));
   }, [isValidToken, path, status, user]);
 
   /**
@@ -141,7 +139,7 @@ function Components(): JSX.Element {
     /**
      * Set the status to loading.
      */
-    setStatus(Status.LOADING);
+    setStatus("loading");
 
     /**
      * Verify that the passwords match.
@@ -150,7 +148,7 @@ function Components(): JSX.Element {
      * password they don't know.
      */
     if (user.password !== user.verification) {
-      return setStatus(Status.ERROR);
+      return setStatus("error");
     }
 
     /**
@@ -159,45 +157,46 @@ function Components(): JSX.Element {
      * If the user was created successfully, set the status to success.
      * Otherwise, set the status to error.
      */
-    const res = await createUser({ token: user.token, user });
-
-    res.success ? setStatus(Status.SUCCESS) : setStatus(Status.ERROR);
+    await createUser({ token: user.token, user })
+      .then((res) => {
+        res.user ? setStatus("success") : setStatus("error");
+      })
+      .catch(() => setStatus("error"));
   }
 
   /**
    * If the token is valid, return a loading component.
    */
-  if (status === Status.LOADING_TOKEN) {
-    return <LoadingSpinnerCenter />;
+  if (status === "loading_token") {
+    return (
+      <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
+        <Spinner color="primary" size="lg" />
+      </MainWrapper>
+    );
   }
 
   /**
    * These two constants are used to determine whether to disable the submit
    * button and the inputs (invalid password or invalid auth status).
    */
-  const INVALID_AUTH_STATUS =
-    status === Status.LOADING || status === Status.SUCCESS;
-
+  const DISABLED_INPUTS = status === "success" || status === "loading";
   const INVALID_PASSWORD = user.password !== user.verification;
 
   /**
    * If the token is invalid, return an invalid token component.
    */
-  if (status === Status.INVALID_TOKEN) {
+  if (status === "invalid_token") {
     return (
       <MainWrapper className="w-full gap-2">
         <h1 className="text-6xl font-thin uppercase text-white">
           INVALID TOKEN
         </h1>
-        <ErrorMessage>
-          The token provided is invalid or has expired.
-        </ErrorMessage>
-        <Link
-          className="btn mt-2 rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50"
-          href="/signup"
-        >
-          Sign up
-        </Link>
+        <p className="text-white text-lg font-thin">
+          The token you provided is invalid. Please try again.
+        </p>
+        <Button color="primary" className="w-full" as={Link} href="/signup">
+          Sign up (try again)
+        </Button>
       </MainWrapper>
     );
   }
@@ -206,79 +205,91 @@ function Components(): JSX.Element {
    * Return the main components for the sign up page.
    */
   return (
-    <MainWrapper className="w-full gap-2">
+    <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
       <form
-        className="flex w-[30rem] flex-col gap-3 rounded-lg border border-primary p-16"
+        className="flex w-full max-w-lg flex-col gap-3 rounded-xl border border-neutral-700/50 p-16"
         onSubmit={async (e) => await onSubmit(e)}
       >
-        <h1 className="mb-2 text-4xl font-thin tracking-wider text-white">
-          SIGN UP
-        </h1>
+        <div className="flex flex-col items-start justify-start gap-2">
+          <h1 className="mb-2 text-4xl font-normal tracking-wider text-white">
+            Sign up
+          </h1>
+          <p className="text-white text-sm font-thin">
+            Finish creating your account.
+          </p>
+        </div>
 
-        <input
-          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+        <Input
+          className="w-full"
+          label="Email"
+          placeholder="Email"
           value={user.email}
           disabled={true}
         />
 
-        <input
-          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+        <Input
+          className="w-full"
+          label="Name"
           placeholder="Name"
           type="text"
           value={user.name}
-          disabled={INVALID_AUTH_STATUS}
+          disabled={DISABLED_INPUTS}
           onChange={(e) => setUser({ ...user, name: e.target.value })}
         />
 
-        <input
-          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+        <Input
+          className="w-full"
+          label="Password"
           placeholder="Password"
           type="password"
           value={user.password}
-          disabled={INVALID_AUTH_STATUS}
+          disabled={DISABLED_INPUTS}
           onChange={(e) => setUser({ ...user, password: e.target.value })}
         />
 
-        <input
-          className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
+        <Input
+          className="w-full"
+          label="Verify Password"
           placeholder="Verify Password"
           type="password"
           value={user.verification}
+          disabled={DISABLED_INPUTS}
           onChange={(e) => setUser({ ...user, verification: e.target.value })}
-          disabled={INVALID_AUTH_STATUS}
         />
 
         {/* The submission button */}
-        <button
-          disabled={INVALID_AUTH_STATUS || INVALID_PASSWORD}
-          className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
+        <Button
+          disabled={DISABLED_INPUTS || INVALID_PASSWORD}
+          color="primary"
+          className="w-full"
+          type="submit"
         >
-          {status === Status.LOADING ? (
-            <LoadingSpinner className="h-5 w-5" />
+          {status === "loading" ? (
+            <Spinner color="white" size="sm" />
           ) : (
-            <p>Sign up</p>
+            "Sign up"
           )}
-        </button>
+        </Button>
 
         {/* If the inputted passwords don't match, return an error */}
         {INVALID_PASSWORD && (
-          <ErrorMessage>Passwords do not match.</ErrorMessage>
+          <p className="text-red-500 w-full">Passwords do not match.</p>
         )}
 
         {/* The sign up was a success - they can now sign in */}
-        {status === Status.SUCCESS && (
-          <SuccessMessage>
+        {status === "success" && (
+          <p className="text-primary w-full">
             Your account has been created.{" "}
             <a href="/signin" className="underline hover:text-green-600">
               Sign in
             </a>
-          </SuccessMessage>
+          </p>
         )}
 
         {/* An error has occurred - most likely an internal error */}
-        <ErrorMessage>
-          {status === Status.ERROR && "Something went wrong. Please try again."}
-        </ErrorMessage>
+        {status === "error" && (
+          <p className="text-red-500 w-full">An error occurred</p>
+        )}
       </form>
     </MainWrapper>
   );

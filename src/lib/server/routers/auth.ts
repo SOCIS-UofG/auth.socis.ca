@@ -17,15 +17,15 @@ export const authRouter = {
     .mutation(async ({ input }) => {
       const { email, token } = input;
       if (!email || !token) {
-        return { success: false };
+        throw new Error("Invalid input");
       }
 
       const user = await Prisma.getUserByEmailNoPassword(email);
       if (user) {
-        return { success: false };
+        throw new Error("User does not exist");
       }
 
       const result = await verifyAuthorizationToken(10, token, email);
-      return result ? { success: true } : { success: false };
+      return result ? { valid: true } : { valid: false };
     }),
 };

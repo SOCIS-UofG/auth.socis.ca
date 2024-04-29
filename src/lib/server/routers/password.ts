@@ -11,20 +11,21 @@ export const passwordRouter = {
     .mutation(async ({ input }) => {
       const { email, token, password } = input;
       if (!token || !email || !password) {
-        return { success: false, user: null };
+        throw new Error("Invalid input");
       }
 
       const isValidToken = await verifyPasswordResetToken(email, token);
       if (!isValidToken) {
-        return { success: false, user: null };
+        throw new Error("Invalid token");
       }
 
       const userSecret = await generateUserSecret(email);
       const user = await Prisma.updateUserPassword(userSecret, password);
       if (!user) {
-        return { success: false, user: null };
+        throw new Error("Failed to update password");
       }
-      return { success: true, user };
+
+      return { user };
     }),
 
   verifyPasswordResetToken: publicProcedure
@@ -32,10 +33,10 @@ export const passwordRouter = {
     .mutation(async ({ input }) => {
       const { email, token } = input;
       if (!token || !email) {
-        return { success: false };
+        throw new Error("Invalid input");
       }
 
       const isValidToken = await verifyPasswordResetToken(email, token);
-      return isValidToken ? { success: true } : { success: false };
+      return isValidToken ? { valid: true } : { valid: false };
     }),
 };

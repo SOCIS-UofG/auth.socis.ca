@@ -44,7 +44,7 @@ export const handler = NextAuth({
 
       return {
         ...session,
-        user
+        user,
       };
     },
   },
