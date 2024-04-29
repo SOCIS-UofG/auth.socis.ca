@@ -19,9 +19,7 @@ export default function LoginPage(): JSX.Element {
         <CustomCursor />
       </BrowserView>
 
-      <MainWrapper>
-        <Components />
-      </MainWrapper>
+      <Components />
     </NextUIProvider>
   );
 }
@@ -78,17 +76,19 @@ function Components(): JSX.Element {
         </div>
 
         <Input
-          className="w-full"
+          className="w-full disabled:opacity-50"
           label="Email"
           placeholder="Email"
           type="email"
+          disabled={status === "loading"}
           onChange={(e) => setEmail(e.target.value)}
         />
         <Input
-          className="w-full"
+          className="w-full disabled:opacity-50"
           label="Password"
           placeholder="Password"
           type="password"
+          disabled={status === "loading"}
           onChange={(e) => setPassword(e.target.value)}
         />
 
@@ -100,7 +100,7 @@ function Components(): JSX.Element {
         </Link>
         <Button
           color="primary"
-          className="w-full"
+          className="w-full disabled:opacity-50"
           type="submit"
           disabled={status === "loading"}
         >
@@ -112,11 +112,11 @@ function Components(): JSX.Element {
         </Button>
 
         {status === "invalid_credentials" && (
-          <p className="text-red-500 w-full">Invalid credentials</p>
+          <p className="w-full text-red-500">Invalid credentials</p>
         )}
 
         {status === "error" && (
-          <p className="text-red-500 w-full">An error occurred</p>
+          <p className="w-full text-red-500">An error occurred</p>
         )}
 
         <p className="text-center text-sm text-white">

@@ -53,10 +53,13 @@ function Components(): JSX.Element {
     }
 
     // Check if the user already exists
-    const userResponse = await userExists({ email });
-    if (userResponse.exists) {
-      return setStatus("user_exists");
-    }
+    await userExists({ email })
+      .then((res) => {
+        if (res.exists) {
+          setStatus("user_exists");
+        }
+      })
+      .catch(() => setStatus("error"));
 
     await sendEmail({ email })
       .then((res) => {
@@ -74,12 +77,12 @@ function Components(): JSX.Element {
         <h1 className="text-4xl font-normal tracking-wider text-white">
           Exec. Sign up
         </h1>
-        <p className="text-white text-sm font-thin mb-2">
+        <p className="mb-2 text-sm font-thin text-white">
           Use your @uoguelph.ca email to create an account.
         </p>
 
         <Input
-          className="w-full"
+          className="w-full disabled:opacity-50"
           label="Email"
           placeholder="Email"
           type="email"
@@ -88,6 +91,7 @@ function Components(): JSX.Element {
           disabled={status === "loading" || status === "success"}
         />
         <Button
+          className="w-full disabled:opacity-50"
           type="submit"
           color="primary"
           disabled={status === "loading" || status === "success"}
@@ -101,7 +105,7 @@ function Components(): JSX.Element {
 
         {/* The sign up was a success - they must check their email for verification */}
         {status === "success" && (
-          <p className="text-primary w-full">
+          <p className="w-full text-primary">
             An email has been sent to {email}. Check your inbox for a link to
             create your account.
           </p>
@@ -109,23 +113,23 @@ function Components(): JSX.Element {
 
         {/* An error has occurred - most likely an internal error */}
         {status === "error" && (
-          <p className="text-red-500 w-full">
+          <p className="w-full text-red-500">
             An error occurred while sending the email. Please try again.
           </p>
         )}
 
         {/* The email provided is invalid */}
         {status === "invalid_credentials" && (
-          <p className="text-red-500 w-full">
+          <p className="w-full text-red-500">
             Invalid email. Please use your @uoguelph.ca email.
           </p>
         )}
 
         {/* The user already exists - they must sign in to continue */}
         {status === "user_exists" && (
-          <p className="text-white w-full">
+          <p className="w-full text-white">
             An user with this email already exists.{" "}
-            <a href="/signin" className="hover:underline text-primary">
+            <a href="/signin" className="text-primary hover:underline">
               Sign in
             </a>
             .

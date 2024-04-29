@@ -34,17 +34,17 @@ function Components() {
     <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
       <div className="flex w-full max-w-xl flex-col gap-3 rounded-xl border border-neutral-700/50 p-12">
         <div className="flex flex-col items-start justify-start gap-2">
-          <h1 className="text-white text-3xl font-normal">
+          <h1 className="text-3xl font-normal text-white">
             Reset your password
           </h1>
-          <p className="text-white text-sm font-thin">
+          <p className="text-sm font-thin text-white">
             Enter your email address to receive a password reset link.
           </p>
         </div>
 
         <Input
           disabled={status === "success" || status === "loading"}
-          className="w-full"
+          className="w-full disabled:opacity-50"
           label="Email"
           placeholder="Enter your email address"
           type="email"
@@ -54,7 +54,7 @@ function Components() {
 
         <Button
           disabled={status === "success" || status === "loading"}
-          className="w-full"
+          className="w-full disabled:opacity-50"
           color="primary"
           onClick={async () => {
             setStatus("loading");
@@ -81,14 +81,14 @@ function Components() {
         </Link>
 
         {status === "success" && (
-          <p className="text-primary w-full">
+          <p className="w-full text-primary">
             Email sent to <span className="underline">{email}</span>. Please
             check your inbox for the password reset link.
           </p>
         )}
 
         {status === "error" && (
-          <p className="text-red-500 w-full">
+          <p className="w-full text-red-500">
             An error occurred while sending the email. Please try again.
           </p>
         )}

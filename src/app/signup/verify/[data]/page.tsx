@@ -11,6 +11,7 @@ import MainWrapper from "@/components/ui/global/MainWrapper";
 import { Button, Input, NextUIProvider, Spinner } from "@nextui-org/react";
 import CustomCursor from "@/components/ui/global/CustomCursor";
 import { BrowserView } from "react-device-detect";
+import config from "@/lib/config/user.config";
 
 /**
  * The user interface for the sign up page.
@@ -187,11 +188,11 @@ function Components(): JSX.Element {
    */
   if (status === "invalid_token") {
     return (
-      <MainWrapper className="w-full gap-2">
+      <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
         <h1 className="text-6xl font-thin uppercase text-white">
           INVALID TOKEN
         </h1>
-        <p className="text-white text-lg font-thin">
+        <p className="text-lg font-thin text-white">
           The token you provided is invalid. Please try again.
         </p>
         <Button color="primary" className="w-full" as={Link} href="/signup">
@@ -214,13 +215,13 @@ function Components(): JSX.Element {
           <h1 className="mb-2 text-4xl font-normal tracking-wider text-white">
             Sign up
           </h1>
-          <p className="text-white text-sm font-thin">
+          <p className="text-sm font-thin text-white">
             Finish creating your account.
           </p>
         </div>
 
         <Input
-          className="w-full"
+          className="w-full disabled:opacity-50"
           label="Email"
           placeholder="Email"
           value={user.email}
@@ -228,30 +229,36 @@ function Components(): JSX.Element {
         />
 
         <Input
-          className="w-full"
+          className="w-full disabled:opacity-50"
           label="Name"
           placeholder="Name"
           type="text"
+          maxLength={config.max.name}
+          minLength={config.min.name}
           value={user.name}
           disabled={DISABLED_INPUTS}
           onChange={(e) => setUser({ ...user, name: e.target.value })}
         />
 
         <Input
-          className="w-full"
+          className="w-full disabled:opacity-50"
           label="Password"
           placeholder="Password"
           type="password"
+          maxLength={config.max.password}
+          minLength={config.min.password}
           value={user.password}
           disabled={DISABLED_INPUTS}
           onChange={(e) => setUser({ ...user, password: e.target.value })}
         />
 
         <Input
-          className="w-full"
+          className="w-full disabled:opacity-50"
           label="Verify Password"
           placeholder="Verify Password"
           type="password"
+          maxLength={config.max.password}
+          minLength={config.min.password}
           value={user.verification}
           disabled={DISABLED_INPUTS}
           onChange={(e) => setUser({ ...user, verification: e.target.value })}
@@ -261,7 +268,7 @@ function Components(): JSX.Element {
         <Button
           disabled={DISABLED_INPUTS || INVALID_PASSWORD}
           color="primary"
-          className="w-full"
+          className="w-full disabled:opacity-50"
           type="submit"
         >
           {status === "loading" ? (
@@ -273,12 +280,12 @@ function Components(): JSX.Element {
 
         {/* If the inputted passwords don't match, return an error */}
         {INVALID_PASSWORD && (
-          <p className="text-red-500 w-full">Passwords do not match.</p>
+          <p className="w-full text-red-500">Passwords do not match.</p>
         )}
 
         {/* The sign up was a success - they can now sign in */}
         {status === "success" && (
-          <p className="text-primary w-full">
+          <p className="w-full text-primary">
             Your account has been created.{" "}
             <a href="/signin" className="underline hover:text-green-600">
               Sign in
@@ -288,7 +295,7 @@ function Components(): JSX.Element {
 
         {/* An error has occurred - most likely an internal error */}
         {status === "error" && (
-          <p className="text-red-500 w-full">An error occurred</p>
+          <p className="w-full text-red-500">An error occurred</p>
         )}
       </form>
     </MainWrapper>

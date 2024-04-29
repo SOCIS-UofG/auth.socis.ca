@@ -26,22 +26,32 @@ export default function Home() {
 
 function Components() {
   return (
-    <MainWrapper className="relative z-40 flex flex-col justify-center items-center min-h-screen w-screen p-12">
-      <div className="flex flex-col items-center justify-center bg-secondary border-neutral-700/50 p-12 rounded-xl border-2 gap-4">
+    <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
+      <div className="flex flex-col items-center justify-center gap-4 rounded-xl border-2 border-neutral-700/50 bg-secondary p-12">
         <div className="flex flex-col items-center justify-center gap-2">
-          <h1 className="text-white font-normal text-4xl sm:text-5xl md:text-7xl text-center">
+          <h1 className="text-center text-4xl font-normal text-white sm:text-5xl md:text-7xl">
             SOCIS Authentication
           </h1>
-          <p className="text-white font-thin text-sm sm:text-base md:text-lg text-center">
+          <p className="text-center text-sm font-thin text-white sm:text-base md:text-lg">
             A simple and secure way to authenticate with SOCIS.
           </p>
         </div>
 
-        <Button as={Link} color="primary" href="/signin" className="w-full">
+        <Button
+          as={Link}
+          color="primary"
+          href="/signin"
+          className="w-full disabled:opacity-50"
+        >
           Sign In
         </Button>
 
-        <Button as={Link} color="default" href="/signup" className="w-full">
+        <Button
+          as={Link}
+          color="default"
+          href="/signup"
+          className="w-full disabled:opacity-50"
+        >
           Sign Up
         </Button>
 
@@ -49,7 +59,7 @@ function Components() {
           as={Link}
           color="default"
           href="/reset-password"
-          className="w-full"
+          className="w-full disabled:opacity-50"
         >
           Reset Password
         </Button>
@@ -58,7 +68,7 @@ function Components() {
           as={Link}
           color="default"
           href="https://account.socis.ca"
-          className="w-full"
+          className="w-full disabled:opacity-50"
         >
           <FaExternalLinkAlt className="mr-2" />
           Go to my account
