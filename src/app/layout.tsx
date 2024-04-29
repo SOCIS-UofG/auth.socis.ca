@@ -12,6 +12,42 @@ export const metadata: Metadata = {
   title: "SOCIS | Authentication",
   description:
     "The Society of Computing and Information Science (SOCIS) is a student organization at the University of Guelph.",
+  authors: [
+    {
+      name: "SOCIS",
+      url: "https://socis.ca",
+    },
+  ],
+  keywords: [
+    "socis",
+    "society",
+    "computing",
+    "information",
+    "science",
+    "uog",
+    "guelph",
+    "university",
+    "of",
+    "guelph",
+    "computer science",
+    "software engineering",
+    "data science",
+    "cybersecurity",
+    "web development",
+    "programming",
+    "club",
+    "student",
+    "organization",
+    "engineering",
+    "events",
+    "auth",
+    "authentication",
+    "login",
+    "register",
+    "forgot password",
+    "sign in",
+    "sign up",
+  ],
 };
 
 export default function RootLayout({
