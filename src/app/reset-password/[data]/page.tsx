@@ -1,32 +1,36 @@
 "use client";
 
-import {
-  CustomCursor,
-  MainWrapper,
-  ErrorMessage,
-  LoadingSpinnerCenter,
-  Navbar,
-} from "socis-components";
 import { base64decode } from "@/lib/crypto";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BrowserView } from "react-device-detect";
 import { trpc } from "@/lib/trpc/client";
-
-enum ResetPasswordStatus {
-  IDLE,
-  LOADING,
-  SUCCESS,
-  ERROR,
-  VERIFYING_TOKEN,
-  INVALID_TOKEN,
-}
+import { type TokenStatus } from "@/types/global/status";
+import { Button, Input, NextUIProvider, Spinner } from "@nextui-org/react";
+import Navbar from "@/components/ui/global/Navbar";
+import CustomCursor from "@/components/ui/global/CustomCursor";
+import MainWrapper from "@/components/ui/global/MainWrapper";
+import Link from "next/link";
 
 export default function ResetPasswordPageWithData() {
-  const [password, setPassword] = useState("");
-  const [email, setEmail] = useState("");
-  const [token, setToken] = useState("");
-  const [status, setStatus] = useState(ResetPasswordStatus.VERIFYING_TOKEN);
+  return (
+    <NextUIProvider>
+      <Navbar />
+
+      <BrowserView>
+        <CustomCursor />
+      </BrowserView>
+
+      <Components />
+    </NextUIProvider>
+  );
+}
+
+function Components() {
+  const [password, setPassword] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [token, setToken] = useState<string>("");
+  const [status, setStatus] = useState<TokenStatus>("idle");
 
   const path = usePathname();
   const unparsedData = path.split("/").pop();
@@ -36,90 +40,123 @@ export default function ResetPasswordPageWithData() {
     trpc.verifyPasswordResetToken.useMutation();
 
   useEffect(() => {
-    if (!unparsedData || typeof unparsedData !== "string") {
-      setStatus(ResetPasswordStatus.INVALID_TOKEN);
+    if (status !== "idle") {
       return;
     }
+
+    if (!unparsedData || typeof unparsedData !== "string") {
+      return setStatus("invalid_token");
+    }
+
+    setStatus("verifying_token");
 
     const decodedData = base64decode(unparsedData);
     const data = JSON.parse(decodedData);
 
-    isValidResetToken(data.token, data.email).then((res) => {
-      if (!res.success) {
-        return setStatus(ResetPasswordStatus.INVALID_TOKEN);
-      }
+    isValidResetToken(data.token, data.email)
+      .then((res) => {
+        if (!res.valid) {
+          return setStatus("invalid_token");
+        }
 
-      setEmail(data.email);
-      setToken(data.token);
-      setStatus(ResetPasswordStatus.IDLE);
-    });
+        setEmail(data.email);
+        setToken(data.token);
+        setStatus("valid_token");
+      })
+      .catch(() => setStatus("invalid_token"));
   }, [isValidResetToken, unparsedData]);
 
-  if (
-    status === ResetPasswordStatus.VERIFYING_TOKEN ||
-    status === ResetPasswordStatus.LOADING
-  ) {
-    return <LoadingSpinnerCenter />;
+  if (status === "idle" || status === "verifying_token") {
+    return (
+      <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
+        <Spinner color="primary" size="lg" />
+      </MainWrapper>
+    );
+  }
+
+  if (status === "invalid_token") {
+    return (
+      <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
+        <h1 className="text-center text-3xl font-bold text-white lg:text-5xl">
+          Invalid Token
+        </h1>
+
+        <div className="flex flex-col gap-5">
+          <p className="text-center text-sm font-light text-white lg:text-base">
+            The password reset link is invalid.
+          </p>
+          <Button
+            className="btn"
+            as={Link}
+            color="primary"
+            href="https://auth.socis.ca/signin"
+          >
+            Sign in
+          </Button>
+        </div>
+      </MainWrapper>
+    );
   }
 
   return (
-    <>
-      <Navbar />
+    <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
+      <div className="flex w-full max-w-lg flex-col gap-3 rounded-xl border border-neutral-700/50 p-16">
+        <div className="flex flex-col items-start justify-start gap-2">
+          <h1 className="text-3xl font-normal text-white">
+            Reset your password
+          </h1>
+          <p className="text-sm font-thin text-white">
+            Update your password for{" "}
+            <span className="text-primary underline">{email}</span>.
+          </p>
+        </div>
 
-      <BrowserView>
-        <CustomCursor />
-      </BrowserView>
+        <Input
+          disabled={status === "success" || status === "loading"}
+          className="w-full disabled:opacity-50"
+          label="Email"
+          placeholder="Enter your new password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-      <MainWrapper>
-        {status === ResetPasswordStatus.INVALID_TOKEN ? (
-          <div className="flex w-[30rem] flex-col items-center justify-center gap-3 rounded-lg border border-primary p-16">
-            <h1 className="text-primary">
-              The password reset link is invalid.
-            </h1>
-          </div>
-        ) : (
-          <div className="flex w-[30rem] flex-col gap-3 rounded-lg border border-primary p-16">
-            <input
-              className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none disabled:opacity-50"
-              placeholder="Enter your new password"
-              type="password"
-              disabled={status === ResetPasswordStatus.SUCCESS}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+        <Button
+          disabled={status === "success" || status === "loading"}
+          className="w-full disabled:opacity-50"
+          color="primary"
+          onClick={async () => {
+            setStatus("loading");
 
-            <button
-              disabled={status === ResetPasswordStatus.SUCCESS}
-              className="btn mt-2 rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
-              onClick={async () => {
-                setStatus(ResetPasswordStatus.LOADING);
+            await updatePassword({ token, email, password })
+              .then((res) => {
+                if (res.user) {
+                  setStatus("success");
+                }
+              })
+              .catch(() => setStatus("error"));
+          }}
+        >
+          {status === "loading" ? (
+            <Spinner size="sm" color="white" />
+          ) : (
+            "Update Password"
+          )}
+        </Button>
 
-                const res = await updatePassword({ token, email, password });
-                res.success
-                  ? setStatus(ResetPasswordStatus.SUCCESS)
-                  : setStatus(ResetPasswordStatus.ERROR);
-              }}
-            >
-              Reset password
-            </button>
-
-            {status === ResetPasswordStatus.SUCCESS && (
-              <div className="w-full">
-                <h1 className="text-primary">
-                  Password successfully reset for{" "}
-                  <span className="underline">{email}</span>.
-                </h1>
-              </div>
-            )}
-
-            {status === ResetPasswordStatus.ERROR && (
-              <ErrorMessage>
-                <p>Something went wrong. Please try again.</p>
-              </ErrorMessage>
-            )}
-          </div>
+        {status === "success" && (
+          <p className="w-full text-primary">
+            Password successfully reset for{" "}
+            <span className="underline">{email}</span>.
+          </p>
         )}
-      </MainWrapper>
-    </>
+
+        {status === "error" && (
+          <p className="w-full text-red-500">
+            An error occurred. Please try again.
+          </p>
+        )}
+      </div>
+    </MainWrapper>
   );
 }

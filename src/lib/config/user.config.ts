@@ -1,5 +1,5 @@
-import { Permission } from "@/types/permission";
-import { Role } from "@/types/role";
+import { Permission } from "@/types/global/permission";
+import { Role } from "@/types/global/role";
 
 const config = {
   default: {
@@ -7,6 +7,14 @@ const config = {
     roles: [Role.MEMBER],
     name: "User",
     image: "/images/default-profile-image.png",
+  },
+  max: {
+    name: 50,
+    password: 32,
+  },
+  min: {
+    name: 1,
+    password: 8,
   },
 };
 

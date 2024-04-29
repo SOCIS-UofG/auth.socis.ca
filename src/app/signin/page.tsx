@@ -4,42 +4,30 @@ import Link from "next/link";
 import { type FormEvent, useState, useEffect } from "react";
 import { BrowserView } from "react-device-detect";
 import { signIn } from "next-auth/react";
-import {
-  CustomCursor,
-  MainWrapper,
-  ErrorMessage,
-  LoadingSpinner,
-  Navbar,
-} from "socis-components";
-
-enum Status {
-  IDLE,
-  SUCCESS,
-  ERROR,
-  LOADING,
-  INVALID_CREDENTIALS,
-}
+import { type AuthStatus } from "@/types/global/status";
+import Navbar from "@/components/ui/global/Navbar";
+import CustomCursor from "@/components/ui/global/CustomCursor";
+import MainWrapper from "@/components/ui/global/MainWrapper";
+import { Button, Input, NextUIProvider, Spinner } from "@nextui-org/react";
 
 export default function LoginPage(): JSX.Element {
   return (
-    <>
+    <NextUIProvider>
       <Navbar />
 
       <BrowserView>
         <CustomCursor />
       </BrowserView>
 
-      <MainWrapper>
-        <Components />
-      </MainWrapper>
-    </>
+      <Components />
+    </NextUIProvider>
   );
 }
 
 function Components(): JSX.Element {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [status, setStatus] = useState(Status.IDLE);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [status, setStatus] = useState<AuthStatus>("idle");
 
   // Get the error url param if it exists
   useEffect(() => {
@@ -47,80 +35,97 @@ function Components(): JSX.Element {
     const error = urlParams.get("error");
 
     if (error) {
-      setStatus(Status.INVALID_CREDENTIALS);
+      setStatus("invalid_credentials");
     }
   }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    setStatus(Status.LOADING);
+    setStatus("loading");
 
-    const res = await signIn("credentials", {
+    await signIn("credentials", {
       email,
       password,
       redirect: true,
       callbackUrl: "https://account.socis.ca/",
-    });
+    })
+      .then((res) => {
+        if (res?.error) {
+          return setStatus("invalid_credentials");
+        }
 
-    if (res?.error) {
-      return setStatus(Status.ERROR);
-    }
-
-    res?.ok ? setStatus(Status.SUCCESS) : setStatus(Status.ERROR);
+        res?.ok ? setStatus("success") : setStatus("invalid_credentials");
+      })
+      .catch(() => setStatus("error"));
   }
 
   return (
-    <form
-      className="flex w-[30rem] flex-col gap-3 rounded-lg border border-primary p-16"
-      onSubmit={async (e) => await onSubmit(e)}
-    >
-      <h1 className="mb-2 text-4xl font-thin tracking-wider text-white">
-        EXEC LOGIN
-      </h1>
-      <input
-        className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none"
-        placeholder="Email"
-        type="email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        className="rounded-lg border border-primary bg-secondary px-4 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out focus:outline-none"
-        placeholder="Password"
-        type="password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
-
-      <Link
-        href="/reset-password"
-        className="btn text-sm text-primary hover:underline"
+    <MainWrapper className="relative z-40 flex min-h-screen w-screen flex-col items-center justify-center p-12">
+      <form
+        className="flex w-full max-w-lg flex-col gap-3 rounded-xl border border-neutral-700/50 p-16"
+        onSubmit={async (e) => await onSubmit(e)}
       >
-        Forgot Password?
-      </Link>
-      <button
-        className="btn mt-2 flex flex-col items-center justify-center rounded-lg border border-primary bg-secondary px-10 py-3 text-base font-thin tracking-wider text-white duration-300 ease-in-out hover:bg-emerald-950/50 disabled:opacity-50"
-        type="submit"
-        disabled={status === Status.LOADING}
-      >
-        {status === Status.LOADING ? (
-          <LoadingSpinner className="h-5 w-5" />
-        ) : (
-          <p>Sign in</p>
-        )}
-      </button>
+        <div className="flex flex-col items-start justify-start gap-2">
+          <h1 className="text-4xl font-normal tracking-wider text-white">
+            Exec. Sign in
+          </h1>
+          <p className="text-sm font-thin text-white">
+            Sign in to your account to access the dashboard.
+          </p>
+        </div>
 
-      {status === Status.INVALID_CREDENTIALS && (
-        <ErrorMessage>
-          <p>Invalid credentials.</p>
-        </ErrorMessage>
-      )}
+        <Input
+          className="w-full disabled:opacity-50"
+          label="Email"
+          placeholder="Email"
+          type="email"
+          disabled={status === "loading"}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Input
+          className="w-full disabled:opacity-50"
+          label="Password"
+          placeholder="Password"
+          type="password"
+          disabled={status === "loading"}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-      <p className="text-center text-sm text-white">
-        Don&rsquo;t have an account?{" "}
-        <Link href="/signup" className="btn text-primary hover:underline">
-          Sign up
+        <Link
+          href="/reset-password"
+          className="btn text-sm text-primary hover:underline"
+        >
+          Forgot Password?
         </Link>
-      </p>
-    </form>
+        <Button
+          color="primary"
+          className="w-full disabled:opacity-50"
+          type="submit"
+          disabled={status === "loading"}
+        >
+          {status === "loading" ? (
+            <Spinner size="sm" color="white" />
+          ) : (
+            "Sign in"
+          )}
+        </Button>
+
+        {status === "invalid_credentials" && (
+          <p className="w-full text-red-500">Invalid credentials</p>
+        )}
+
+        {status === "error" && (
+          <p className="w-full text-red-500">An error occurred</p>
+        )}
+
+        <p className="text-center text-sm text-white">
+          Don&rsquo;t have an account?{" "}
+          <Link href="/signup" className="btn text-primary hover:underline">
+            Sign up
+          </Link>
+        </p>
+      </form>
+    </MainWrapper>
   );
 }

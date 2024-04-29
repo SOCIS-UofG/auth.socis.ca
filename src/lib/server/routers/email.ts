@@ -27,7 +27,7 @@ export const emailRouter = {
       const { email } = input;
       const baseUrl = process.env.SMTP_PROVIDER_BASE_URL;
       if (!baseUrl) {
-        return { success: false };
+        throw new Error("Base URL is not defined");
       }
 
       const body = await genAccountCreationEmailBody(email);
