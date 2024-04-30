@@ -81,7 +81,7 @@ function Components() {
           Invalid Token
         </h1>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col items-center justify-center gap-5">
           <p className="text-center text-sm font-light text-white lg:text-base">
             The password reset link is invalid.
           </p>
