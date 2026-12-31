@@ -4,6 +4,7 @@ import { decode, encode } from "next-auth/jwt";
 import { z } from "zod";
 import { SITES } from "@/ui/sites";
 import { db } from "./db";
+import { getSecret } from "./ticket";
 
 export const LINK_MINUTES = 10;
 
@@ -21,16 +22,6 @@ type Purpose = keyof typeof PATHS;
 const contentSchema = z.object({ email: z.string(), stamp: z.string() });
 
 type LinkContent = z.infer<typeof contentSchema>;
-
-function getSecret(): string {
-  const secret = process.env.NEXTAUTH_SECRET;
-
-  if (!secret) {
-    throw new Error("NEXTAUTH_SECRET isn't set");
-  }
-
-  return secret;
-}
 
 /** The salt keeps a link from working as anything else, like a sign-in cookie. */
 async function createLink(

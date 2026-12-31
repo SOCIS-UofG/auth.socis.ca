@@ -1,5 +1,5 @@
 import NextAuth from "next-auth";
-import { signInOptions } from "@/server/signIn";
+import { signInOptions } from "@/server/credentials";
 
 const handler = NextAuth(signInOptions);
 
