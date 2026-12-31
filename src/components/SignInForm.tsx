@@ -8,7 +8,7 @@ import { FormPage } from "./FormPage";
 import { LONGEST_EMAIL, LONGEST_PASSWORD } from "./rules";
 import { signInTo } from "./signInTo";
 
-export function SignInForm() {
+export function SignInForm({ next }: { next: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { run, isBusy, result } = useAction(signInTo);
@@ -17,7 +17,7 @@ export function SignInForm() {
     <FormPage
       title="Welcome back"
       result={result}
-      onSubmit={() => run(email, password)}
+      onSubmit={() => run(email, password, next)}
       actions={
         <>
           <button className="button big" disabled={isBusy}>

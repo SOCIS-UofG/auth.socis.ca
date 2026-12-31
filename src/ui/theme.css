@@ -920,95 +920,13 @@ a.club:hover h2 {
   letter-spacing: -0.02em;
 }
 
-/* The store */
-
-.product {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  gap: 18px 12px;
-  font-weight: 800;
-  font-size: 23px;
-  line-height: 1.2;
-}
-
-.four.shelf {
-  gap: 40px 36px;
-}
-
-.goods {
-  position: relative;
-  grid-column: 1 / -1;
-  width: 100%;
-  aspect-ratio: 1;
-}
-
-.goods > * {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.product:hover .goods > * {
-  transform: rotate(-4deg) scale(1.05);
-}
-
-.line .goods {
-  grid-column: auto;
-}
+/* The card next to the password form */
 
 .showcase {
   display: grid;
   place-items: center;
   padding: 40px;
   background: var(--black);
-}
-
-.showcase .goods {
-  max-width: 560px;
-}
-
-.lines {
-  display: grid;
-  gap: 12px;
-}
-
-.line {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 24px;
-  padding: 14px 24px;
-  border-radius: 24px;
-  background: var(--soft);
-}
-
-.line h2 {
-  font-weight: 900;
-  font-size: 30px;
-  line-height: 1.05;
-}
-
-.line b {
-  font-size: 26px;
-}
-
-.line .chip,
-.line .button.plain {
-  background: var(--black);
-}
-
-.total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding-top: 36px;
-}
-
-.total .title {
-  margin: 0;
 }
 
 /* Tables, which turn into lists on phones */
@@ -1070,14 +988,14 @@ td .row {
   gap: 8px;
 }
 
-.pairs {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 8px;
+table.fixed {
+  table-layout: fixed;
 }
 
-.pairs .chip {
-  justify-content: center;
+td .check {
+  margin: 0;
+  padding-block: 5px;
+  font-size: 17px;
 }
 
 td .chip {
@@ -1091,16 +1009,24 @@ td .select select {
   padding-right: 38px;
 }
 
-td .chip[aria-pressed="false"] {
-  color: var(--grey);
-}
-
 td .button.plain {
   background: var(--black);
 }
 
-td:last-child > :only-child {
-  margin-left: auto;
+td:last-child {
+  text-align: right;
+}
+
+td:last-child .row {
+  justify-content: flex-end;
+}
+
+td.wide {
+  width: 60%;
+}
+
+td .result {
+  margin-top: 8px;
 }
 
 /* The bottom of the page */
@@ -1228,8 +1154,7 @@ td:last-child > :only-child {
     margin-bottom: 30px;
   }
 
-  .split > .title,
-  .total .title {
+  .split > .title {
     margin: 0;
   }
 
@@ -1239,17 +1164,6 @@ td:last-child > :only-child {
   .halves,
   .club {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .shelf,
-  .four.shelf {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 16px;
-  }
-
-  .product {
-    gap: 10px 6px;
-    font-size: 17px;
   }
 
   .pass {
@@ -1299,10 +1213,6 @@ td:last-child > :only-child {
     padding: 44px 16px 60px;
   }
 
-  .showcase .goods {
-    max-width: 320px;
-  }
-
   .preview {
     padding: 28px 16px;
   }
@@ -1331,20 +1241,6 @@ td:last-child > :only-child {
 
   .covers a > div {
     padding-inline: 16px;
-  }
-
-  .line {
-    grid-template-columns: 72px minmax(0, 1fr) auto;
-    gap: 10px 14px;
-    padding: 14px;
-  }
-
-  .line h2 {
-    font-size: 22px;
-  }
-
-  .line .row {
-    grid-column: 2 / -1;
   }
 
   .bar {
@@ -1379,8 +1275,20 @@ td:last-child > :only-child {
     background: none;
   }
 
-  td:last-child > :only-child {
-    margin: 0;
+  td:empty {
+    display: none;
+  }
+
+  td:last-child {
+    text-align: left;
+  }
+
+  td:last-child .row {
+    justify-content: flex-start;
+  }
+
+  td.wide {
+    width: auto;
   }
 
   .footer {
