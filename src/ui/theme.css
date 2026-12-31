@@ -976,14 +976,14 @@ td .row {
   gap: 8px;
 }
 
-.pairs {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 8px;
+table.fixed {
+  table-layout: fixed;
 }
 
-.pairs .chip {
-  justify-content: center;
+td .check {
+  margin: 0;
+  padding-block: 5px;
+  font-size: 17px;
 }
 
 td .chip {
@@ -995,10 +995,6 @@ td .chip {
 
 td .select select {
   padding-right: 38px;
-}
-
-td .chip[aria-pressed="false"] {
-  color: var(--grey);
 }
 
 td .button.plain {
@@ -1280,6 +1276,10 @@ td .result {
   td {
     padding: 0;
     background: none;
+  }
+
+  td:empty {
+    display: none;
   }
 
   td:last-child {
