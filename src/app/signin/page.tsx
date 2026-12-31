@@ -2,14 +2,23 @@ import { type Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/SignInForm";
 import { getUser } from "@/server/session";
-import { SITES } from "@/ui/sites";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function SignInPage() {
+interface SignInPageProps {
+  searchParams: Promise<{ to?: string | string[]; state?: string | string[] }>;
+}
+
+export default async function SignInPage({ searchParams }: SignInPageProps) {
+  const { to = "", state = "" } = await searchParams;
+  const next = `/api/handoff?${new URLSearchParams({
+    to: String(to),
+    state: String(state),
+  })}`;
+
   if (await getUser()) {
-    redirect(SITES.account);
+    redirect(next);
   }
 
-  return <SignInForm />;
+  return <SignInForm next={next} />;
 }

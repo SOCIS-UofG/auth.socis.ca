@@ -1,12 +1,14 @@
 import { signIn } from "next-auth/react";
 import { type Result } from "@/ui/forms/useAction";
-import { SITES } from "@/ui/sites";
 import { TOO_MANY_TRIES } from "./errors";
 
-/** Signs you in and takes you to your account. */
+export const HANDOFF_PATH = "/api/handoff";
+
+/** Signs you in and takes you back to the site you came from, or to your account. */
 export async function signInTo(
   email: string,
   password: string,
+  next = HANDOFF_PATH,
 ): Promise<Result> {
   const answer = await signIn("credentials", {
     email,
@@ -15,7 +17,7 @@ export async function signInTo(
   });
 
   if (answer?.ok && !answer.error) {
-    window.location.assign(SITES.account);
+    window.location.assign(next);
 
     return {};
   }
